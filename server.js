@@ -1,1 +1,32 @@
 import express from 'express';
+import { myConfig } from './config/myConfig.js';
+import cors from 'cors';
+import ConnectDB from './config/database.js';
+
+
+//Initializing app from express
+const app = express();
+
+//Connecting to database
+ConnectDB();
+
+//Using middlewares
+app.use(cors());
+app.use(express.json({ limit:"5mb"}));
+app.use(express.urlencoded({extended:false,limit:'5mb'}));
+
+
+//Importing all routes
+import user from './routes/userRoutes.js';
+import product from './routes/productRoutes.js';
+
+
+//Using the routes
+app.use("/api/v1",user);
+app.use("/api/v1",product);
+
+
+// Listening the app on port
+app.listen(myConfig.server.port,() => {
+    console.log(`Server is running on http://127.0.0.1:${myConfig.server.port}`)
+})
