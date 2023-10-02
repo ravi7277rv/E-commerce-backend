@@ -22,6 +22,10 @@ const productSchema = new mongoose.Schema({
         type: String,
         required: [true, 'Enter product category'],
     },
+    stock:{
+      type:Number,
+      required:[true, 'Enter the total stock of product']  
+    },
     brand: {
         type: String,
     },

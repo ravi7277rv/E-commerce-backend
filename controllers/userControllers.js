@@ -12,7 +12,7 @@ import crypto from 'crypto';
 
 
 
-export const registerUser = async (req, res, next) => {
+export const registerUser = async (req, res) => {
 
     try {
 
@@ -93,7 +93,7 @@ export const registerUser = async (req, res, next) => {
                 data: user,
             })
 
-        next();
+       
 
     } catch (error) {
         return res.status(500)
@@ -108,7 +108,7 @@ export const registerUser = async (req, res, next) => {
 
 
 
-export const loginUser = async (req, res, next) => {
+export const loginUser = async (req, res) => {
 
     try {
 
@@ -182,7 +182,9 @@ export const loginUser = async (req, res, next) => {
                 message: "User logged In Successfully",
                 data: user,
                 token,
-            })
+            });
+
+
     } catch (error) {
         return res.status(500)
             .json({
@@ -194,7 +196,7 @@ export const loginUser = async (req, res, next) => {
 }
 
 //Forgot password
-export const forgotPassword = async (req, res, next) => {
+export const forgotPassword = async (req, res) => {
 
 
     //email is coming from body
@@ -251,7 +253,7 @@ export const forgotPassword = async (req, res, next) => {
                  data:sendEmailResponse,
             });
 
-            next();
+            
     } catch (error) {
 
         user.resetPasswordToken = undefined;
@@ -270,7 +272,7 @@ export const forgotPassword = async (req, res, next) => {
 
 
 //Reset Password 
-export const resetPassword = async (req, res, next) => {
+export const resetPassword = async (req, res) => {
 
     try {
 
@@ -340,7 +342,6 @@ export const resetPassword = async (req, res, next) => {
             // data:user,
         });
 
-        next();
 
     } catch (error) {
         return res.status(500)
@@ -354,7 +355,7 @@ export const resetPassword = async (req, res, next) => {
 
 
 //Update Password
-export const updatePassword = async (req, res, next) => {
+export const updatePassword = async (req, res) => {
 
     try {
 
@@ -395,7 +396,6 @@ export const updatePassword = async (req, res, next) => {
                 data: user,
             });
 
-        next();
 
     } catch (error) {
         return res.status(500)
@@ -408,7 +408,7 @@ export const updatePassword = async (req, res, next) => {
 }
 
 
-export const updateUserProfile = async (req, res, next) => {
+export const updateUserProfile = async (req, res) => {
 
     try {
 
@@ -475,7 +475,7 @@ export const updateUserProfile = async (req, res, next) => {
 
 
 //By user
-export const deleteUserProfile = async (req, res, next) => {
+export const deleteUserProfile = async (req, res) => {
 
     try {
 
@@ -491,7 +491,6 @@ export const deleteUserProfile = async (req, res, next) => {
             });
 
 
-        next();
 
     } catch (error) {
         return res.status(500)
@@ -505,7 +504,7 @@ export const deleteUserProfile = async (req, res, next) => {
 
 
 //By User
-export const getSingleUserDetails = async (req, res, next) => {
+export const getSingleUserDetails = async (req, res) => {
 
     try {
 
@@ -516,7 +515,8 @@ export const getSingleUserDetails = async (req, res, next) => {
                 success: true,
                 message: "User details is fetched",
                 data: user,
-            })
+            });
+
 
     } catch (error) {
         return res.status(500)
@@ -530,7 +530,7 @@ export const getSingleUserDetails = async (req, res, next) => {
 
 
 //By user 
-export const logout = async (req, res, next) => {
+export const logout = async (req, res) => {
 
     try {
 
@@ -586,6 +586,8 @@ export const getSingleUserById = async (req, res) => {
             message: "User data found",
             data: user,
         });
+
+
     } catch (error) {
         return res.status(500).json({
             success: false,
@@ -627,6 +629,8 @@ export const deleteSingleUser = async (req, res) => {
             message: "User deleted successfully",
             data: user,
         });
+
+
     } catch (error) {
         return res.status(500).json({
             success: false,
@@ -649,7 +653,7 @@ export const getAllUsers = async (req, res) => {
             data: users,
         });
 
-        next();
+
     } catch (error) {
         return res.status(500).json({
             success: false,
@@ -661,7 +665,7 @@ export const getAllUsers = async (req, res) => {
 
 
 //By Admin
-export const updateUserRole = async (req, res, next) => {
+export const updateUserRole = async (req, res) => {
 
     try {
 
