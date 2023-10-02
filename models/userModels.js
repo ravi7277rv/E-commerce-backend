@@ -44,7 +44,13 @@ const userSchema = new mongoose.Schema({
     last_loggedIn:{
         type:Date,
         default:Date(Date.now()),
-    }
+    },
+    resetPasswordToken: {
+        type:String,
+    } ,
+    resetPasswordExpire: {
+        type:Date,
+    },
 
 })
 

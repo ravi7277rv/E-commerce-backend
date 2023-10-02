@@ -4,6 +4,11 @@ import { ValidatePhoneNo } from "../utils/validPhone.js";
 import { HashPassword } from "../utils/hashPass.js";
 import { SendToken } from '../utils/sendToken.js';
 import { ValidatePassword } from "../utils/verifyPass.js";
+import { myConfig } from "../config/myConfig.js";
+import { ResetPasswordTokenGenerator } from "../utils/resetPassTokenGen.js";
+import { SendEmail } from "../utils/sendEmail.js";
+import crypto from 'crypto';
+
 
 
 
@@ -35,7 +40,6 @@ export const registerUser = async (req, res, next) => {
         };
 
         let user = await User.findOne({ email: email })
-        console.log(user)
         if (user) {
             return res.status(400)
                 .json({
@@ -109,7 +113,7 @@ export const loginUser = async (req, res, next) => {
     try {
 
         const { email, password } = req.body;
-        console.log(email)
+
 
         if (!email || !password) {
             return res.status(400)
@@ -131,7 +135,7 @@ export const loginUser = async (req, res, next) => {
         };
 
         const user = await User.findOne({ email: email })
-        console.log(user);
+
 
         if (!user) {
             return res.status(400)
@@ -164,8 +168,15 @@ export const loginUser = async (req, res, next) => {
                 });
         };
 
+        //options for cookies
+        const options = {
+            expires: new Date(
+                Date.now() + myConfig.key.cookie_expire * 24 * 60 * 60 * 1000),
+            httpOnly: true,
+        }
 
         return res.status(200)
+            .cookie("token", token, options)
             .json({
                 success: true,
                 message: "User logged In Successfully",
@@ -182,7 +193,167 @@ export const loginUser = async (req, res, next) => {
     }
 }
 
+//Forgot password
+export const forgotPassword = async (req, res, next) => {
 
+
+    //email is coming from body
+    const { email } = req.body;
+    if (!email) {
+        return res.status(400)
+            .json({
+                success: false,
+                message: "Email is required",
+                data: null,
+            });
+    };
+
+    //Now we will check for the user, whether he/she exist or not 
+    const user = await User.findOne({ email: email });
+
+    if (!user) {
+        return res.status(404)
+            .json({
+                success: false,
+                message: "User does not exist",
+                data: null,
+            });
+    };
+
+
+    //Now we will generate a resetpassword token 
+    const { resetToken, tokenExpiry } = ResetPasswordTokenGenerator();
+    console.log(resetToken, tokenExpiry)
+
+    user.resetPasswordToken = resetToken;
+    user.resetPasswordExpire = tokenExpiry;
+
+    await user.save();
+
+    const resetPasswordUrl = `${myConfig.server.frontendurl}/password/reset/${resetToken}`;
+
+    const htmlContent = `Your password reset URL is :- \n\n ${resetPasswordUrl} \n\n if you have not requested for resetPassword then please ignore it`;
+
+    console.log(` Email-Link is : ${htmlContent}`);
+
+
+
+
+    try {
+
+        // here will be the setup for the sending the email to the user for reset password 
+        const sendEmailResponse = await SendEmail(email, htmlContent);
+
+        return res.status(200)
+            .json({
+                success: false,
+                message: "Email has been sent to you for reset passowrd",
+                 data:sendEmailResponse,
+            });
+
+            next();
+    } catch (error) {
+
+        user.resetPasswordToken = undefined;
+        user.resetPasswordExpire = undefined;
+
+        await user.save();
+
+        return res.status(500)
+            .json({
+                success: false,
+                message: error.message,
+                // data: null,
+            });
+    };
+}
+
+
+//Reset Password 
+export const resetPassword = async (req, res, next) => {
+
+    try {
+
+        const { password, confirmPassowrd } = req.body;
+
+        if (!password || !confirmPassowrd) {
+            return res.status(400)
+                .json({
+                    success: false,
+                    message: "Both Password is required",
+                    // data:null,
+                });
+        };
+
+        if (password !== confirmPassowrd) {
+            return res.status(400)
+                .json({
+                    success: false,
+                    message: "Passowrd does not matched",
+                    // data:null,
+                })
+        }
+
+
+        // const resetPasswordToken = crypto
+        //     .createHash("sha256")
+        //     .update(req.params.token)
+        //     .digest("hex");
+
+
+        const user = await User.findOne({
+            resetPasswordToken:req.params.token
+        })
+        console.log(user)
+
+        if(!user){
+            return res.status(404)
+            .json({
+                success:false,
+                message:"User does not found",
+                // data:null,
+            });
+        };
+
+        const currentTime = new Date().getTime();
+        const expireTime = user.resetPasswordExpire;
+
+        if (expireTime < currentTime) {
+            return res.status(400).json({
+              success: false,
+              message: 'Password reset token has expired. Please request a new reset link.',
+            });
+          }
+
+          let hashPass = await HashPassword(password);
+
+        user.password = hashPass;
+        user.resetPasswordToken = undefined;
+        user.resetPasswordExpire = undefined;
+
+        await user.save();
+
+        return res.status(200)
+        .json({
+            success:true,
+            message:"Passowrd reset successfully",
+            // data:user,
+        });
+
+        next();
+
+    } catch (error) {
+        return res.status(500)
+            .json({
+                success: false,
+                message: error.message,
+                // data:null,
+            });
+    };
+}
+
+
+//Update Password
 export const updatePassword = async (req, res, next) => {
 
     try {
@@ -333,117 +504,19 @@ export const deleteUserProfile = async (req, res, next) => {
 }
 
 
-
-//By Admin
-
-export const getSingleUserById = async (req, res, next) => {
+//By User
+export const getSingleUserDetails = async (req, res, next) => {
 
     try {
 
-        const { id } = req.params;
-
-        if (!id) {
-            return res.status(400)
-                .json({
-                    success: false,
-                    message: "Id did not recived",
-                    data: null,
-                });
-        };
-
-        let user = await User.findOne({ _id: id });
-        if (!user) {
-            return res.status(400)
-                .json({
-                    success: false,
-                    message: "User does not exist",
-                    data: null,
-                });
-        };
-
-        return res.status(200)
-            .json({
-                success: false,
-                message: "User data found",
-                data: user,
-            });
-
-        next();
-
-    } catch (error) {
-        return res.status(500)
-            .json({
-                success: false,
-                message: error.message,
-                data: null,
-            });
-    };
-}
-
-
-//By Admin
-export const deleteSingleUser = async (req, res, next) => {
-
-    try {
-
-        //avatar will be deleted after cloudinary install
-
-        const { id } = req.params;
-        if (!id) {
-            return res.status(400)
-                .json({
-                    success: false,
-                    message: "Id did not recived",
-                    data: null,
-                });
-        };
-
-        let user = await User.findOne({ _id: id });
-        if (!user) {
-            return res.status(400)
-                .json({
-                    success: false,
-                    message: "User does not exist",
-                    data: null,
-                });
-        };
-
-        let deleted = await User.findOneAndDelete({ _id: user._id });
-
-        return res.status(200)
-            .json({
-                success: false,
-                message: "User deleted successfully",
-                data: deleted,
-            });
-
-        next();
-
-    } catch (error) {
-        return res.status(500)
-            .json({
-                success: false,
-                message: error.message,
-                data: null,
-            });
-    };
-}
-
-//By Admin
-export const getAllUsers = async (req, res, next) => {
-
-    try {
-
-        const users = await User.find();
+        const user = await User.findById(req.user._id);
 
         return res.status(200)
             .json({
                 success: true,
-                message: "All users fetched",
-                data: users,
-            });
-
-        next();
+                message: "User details is fetched",
+                data: user,
+            })
 
     } catch (error) {
         return res.status(500)
@@ -456,6 +529,186 @@ export const getAllUsers = async (req, res, next) => {
 }
 
 
+//By user 
+export const logout = async (req, res, next) => {
+
+    try {
+
+        res.cookie("token", null, {
+            expires: new Date(Date.now()),
+            httpOnly: true,
+        });
+
+        return res.status(200)
+            .json({
+                success: true,
+                message: "User logged Out",
+            });
+
+
+    } catch (error) {
+        return res.status(500)
+            .json({
+                success: false,
+                message: error.message,
+                data: null,
+            });
+    };
+}
+
+
+
+//By Admin
+export const getSingleUserById = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!id) {
+            return res.status(400).json({
+                success: false,
+                message: "Id not received",
+                data: null,
+            });
+        }
+
+        const user = await User.findById(id);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found",
+                data: null,
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "User data found",
+            data: user,
+        });
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+            data: null,
+        });
+    }
+};
+
+
+//By Admin
+export const deleteSingleUser = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        if (!id) {
+            return res.status(400).json({
+                success: false,
+                message: "Id not received",
+                data: null,
+            });
+        }
+
+        const user = await User.findById(id);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found",
+                data: null,
+            });
+        }
+
+        // Delete the user from the database
+        await User.findByIdAndDelete(id);
+
+        return res.status(200).json({
+            success: true,
+            message: "User deleted successfully",
+            data: user,
+        });
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+            data: null,
+        });
+    }
+};
+
+
+
+//By Admin
+export const getAllUsers = async (req, res) => {
+    try {
+        const users = await User.find();
+
+        return res.status(200).json({
+            success: true,
+            message: "All users fetched",
+            data: users,
+        });
+
+        next();
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+            data: null,
+        });
+    }
+};
+
+
+//By Admin
+export const updateUserRole = async (req, res, next) => {
+
+    try {
+
+        const { id } = req.params;
+        const { role } = req.body;
+
+        if (!id) {
+            return res.status(400)
+                .json({
+                    success: false,
+                    message: "Id did not recived",
+                    data: null,
+                });
+        };
+
+        if (!role) {
+            return res.status(400)
+                .json({
+                    success: false,
+                    message: "Role is empty",
+                    data: null,
+                });
+        };
+
+        let user = await User.findById(id);
+
+        user.role = role;
+
+        await user.save();
+
+        return res.status(200)
+            .json({
+                success: true,
+                message: "User Role is updated",
+                data: user,
+            });
+
+
+    } catch (error) {
+        return res.status(500)
+            .json({
+                success: false,
+                message: error.message,
+                data: null,
+            });
+    };
+}
 
 
 
