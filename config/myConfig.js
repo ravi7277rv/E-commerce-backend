@@ -4,10 +4,10 @@ config();
 
 
 //MONGO DETAILS
-const MONGO_USERNAME = "";
-const MONGO_PASSWORD = "";
-const MONGO_DATABASE = "";
-const MONGO_STRING = process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/ecommerce';
+const MONGO_USERNAME = ""; // MONGO DB User Name 
+const MONGO_PASSWORD = ""; // MONGO DB Password
+const MONGO_DATABASE = ""; // MONGO DB Database
+const MONGO_STRING = process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/ecommerce'; // MONGO String 
 
 const MONGO = {
     username : MONGO_USERNAME,
@@ -18,12 +18,12 @@ const MONGO = {
 
 
 //SERVER DETIALS
-const SERVER_HOSTNAME = process.env.HOSTNAME || 'localhost';
-const SERVER_PORT = process.env.PORT || 5600;
-const JWT_SECRET = process.env.JWT_SECRET || 'K#JJHG$JH@KJh%KJh^JH&JH!Kj@kj#lk$jk%j%kj^^k#@k$jk%jj#j@h';
-const JWT_EXPIRE = process.env.JWT_EXPIRE || '5d';
-const COOKIE_EXPIRE = process.env.COOKIE_EXPIRE || '5d';
-const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
+const SERVER_HOSTNAME = process.env.HOSTNAME || 'localhost'; // SERVER HOST name
+const SERVER_PORT = process.env.PORT || 5600;  // PORT number on which the server is running
+const JWT_SECRET = process.env.JWT_SECRET || 'K#JJHG$JH@KJh%KJh^JH&JH!Kj@kj#lk$jk%j%kj^^k#@k$jk%jj#j@h'; // SECRET KEY of the jwt
+const JWT_EXPIRE = process.env.JWT_EXPIRE || '5d'; // NUMBER of the days after which the jwt will expire
+const COOKIE_EXPIRE = process.env.COOKIE_EXPIRE || '5d'; // NUMBER of the days after which the cookies will expire
+const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000'; // This is the url on which the frontend is running
 
 const SERVER = {
     hostname : SERVER_HOSTNAME,
@@ -39,9 +39,9 @@ const KEY = {
 
 
 //CLOUDINARY DETAILS
-const CLOUDINARY_NAME = process.env.CLOUDINARY_NAME || '';
-const CLOUDINARY_API_KEY = process.env.CLOUDINARY_API_KEY || '';
-const CLOUDINARY_SECRET = process.env.CLOUDINARY_SECRET || '';
+const CLOUDINARY_NAME = process.env.CLOUDINARY_NAME || ''; // Name of the cloudinary
+const CLOUDINARY_API_KEY = process.env.CLOUDINARY_API_KEY || ''; // API KEY of the cloudinary
+const CLOUDINARY_SECRET = process.env.CLOUDINARY_SECRET || ''; // SECRET KEY  of the cloudinary
 
 
 const CLOUDINARY = {
@@ -52,7 +52,7 @@ const CLOUDINARY = {
 
 
 //Brevo API KEY
-const BREVO_API_KEY = process.env.BREVO_API_KEY || '';
+const BREVO_API_KEY = process.env.BREVO_API_KEY || ''; // used for the email purpose 
 
 const BREVO = {
     brevo_api_key : BREVO_API_KEY,

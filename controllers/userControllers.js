@@ -23,7 +23,7 @@ export const registerUser = async (req, res) => {
                 .status(400)
                 .json({
                     success: false,
-                    message: "One or more fields not be empty",
+                    message: "One or more fields is required",
                     data: null,
                 });
         };

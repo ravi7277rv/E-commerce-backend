@@ -339,7 +339,7 @@ export const getProductReviews = async ( req, res ) => {
     };
 }
 
-//Delete Product
+//Delete Product By Admin
 export const deleteProduct = async ( req, res ) => {
 
     try {
@@ -358,12 +358,12 @@ export const deleteProduct = async ( req, res ) => {
         return res.status(200)
         .json({
             success:false,
-            message:"Product deleted successfully",
+            message:"Product deleted successfully",  
             data:product,
         });
         
     } catch (error) {
-        return res.status(500)
+        return res.status(500)  
         .json({
             success:false,
             message:error.message,

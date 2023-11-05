@@ -24,11 +24,13 @@ app.use(fileUpload())
 //Importing all routes
 import user from './routes/userRoutes.js';
 import product from './routes/productRoutes.js';
+import cart from './routes/cartRoutes.js';
 
 
 //Using the routes
 app.use("/api/v1",user);
 app.use("/api/v1",product);
+app.use("/api/v1",cart);
 
 
 // Listening the app on port
