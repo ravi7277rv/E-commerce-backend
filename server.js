@@ -25,13 +25,14 @@ app.use(fileUpload())
 import user from './routes/userRoutes.js';
 import product from './routes/productRoutes.js';
 import cart from './routes/cartRoutes.js';
+import wishlist from './routes/wishlistRoutes.js';
 
 
 //Using the routes
 app.use("/api/v1",user);
 app.use("/api/v1",product);
 app.use("/api/v1",cart);
-
+app.use("/api/v1",wishlist);
 
 // Listening the app on port
 app.listen(myConfig.server.port,() => {

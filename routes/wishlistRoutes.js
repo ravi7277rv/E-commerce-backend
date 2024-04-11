@@ -1,10 +1,10 @@
 import express from 'express';
+import { addToWishList, removeFromWishlist } from '../controllers/wishlistControllers.js';
 
 const router = express.Router();
 
-router.route("/addToWishlist").post()
-
-
+router.route("/addToWishlist/:id").post(addToWishList);
+router.route("/removeFromWishlist/:id").delete(removeFromWishlist);
 
 export default router;
 
