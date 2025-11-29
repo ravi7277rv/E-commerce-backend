@@ -1,0 +1,29 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "User API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5600/api/v1"
+    }
+  ],
+  "paths": {
+    "/registerUser": {
+      "post": {
+        "$ref": "./users/users.json#/paths/~1registerUser/post"
+      }
+    },
+    "/loginUser": {
+      "post": {
+        "$ref": "./users/users.json#/paths/~1loginUser/post"
+      }
+    },
+    "/forgotPassword": {
+      "post": {
+        "$ref": "./users/users.json#/paths/~1forgotPassword/post"
+      }
+    }
+  }
+}
